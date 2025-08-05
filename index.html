@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaos Bounce - Music Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .instructions {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+            font-size: 1.1rem;
+        }
+        
+        .canvas-container {
+            position: relative;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        canvas {
+            display: block;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .control-group h3 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .property-display {
+            font-size: 1rem;
+            margin: 5px 0;
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .toggle-btn {
+            background-color: #2196F3;
+        }
+        
+        .toggle-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .toggle-btn.active {
+            background-color: #ff5722;
+        }
+        
+        .toggle-btn.active:hover {
+            background-color: #e64a19;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px;
+            min-width: 120px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .audio-controls {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .audio-controls h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        
+        .volume-control label {
+            min-width: 80px;
+            text-align: right;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .volume-value {
+            min-width: 40px;
+            text-align: left;
+        }
+        
+        .audio-btn {
+            background-color: #9C27B0;
+        }
+        
+        .audio-btn:hover {
+            background-color: #7B1FA2;
+        }
+        
+        .audio-btn.active {
+            background-color: #E91E63;
+        }
+        
+        .audio-btn.active:hover {
+            background-color: #C2185B;
+        }
+        
+        .music-visualizer {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 50px;
+            gap: 3px;
+            margin-top: 10px;
+        }
+        
+        .bar {
+            width: 4px;
+            background: linear-gradient(to top, #4CAF50, #8BC34A);
+            border-radius: 2px;
+            transition: height 0.1s;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .instructions p {
+                font-size: 1rem;
+            }
+            
+            .volume-control {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .volume-control label {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chaos Bounce - Music Edition</h1>
+        
+        <div class="instructions">
+            <p>Experience the chaos with dynamic music and sound effects!</p>
+            <p>Each collision creates unique sounds based on speed and size.</p>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="ballCanvas"></canvas>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <h3>Current Properties</h3>
+                <div class="property-display" id="speedDisplay">Speed: 0</div>
+                <div class="property-display" id="sizeDisplay">Size: 0</div>
+                <div class="property-display" id="shapeDisplay">Shape: Circle</div>
+                <div class="property-display" id="colorDisplay">Color: #FFD700</div>
+            </div>
+            
+            <div class="control-group">
+                <h3>Controls</h3>
+                <button id="resetBtn">Reset Ball</button>
+                <button id="toggleGravity" class="toggle-btn">Toggle Gravity</button>
+                <button id="addBallBtn">Add Ball</button>
+                <button id="clearBallsBtn">Clear All</button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="collisionCount">0</div>
+                <div class="stat-label">Collisions</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="ballCount">1</div>
+                <div class="stat-label">Balls</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="maxSpeed">0</div>
+                <div class="stat-label">Max Speed</div>
+            </div>
+        </div>
+        
+        <div class="audio-controls">
+            <h3>Audio Controls</h3>
+            <div class="volume-control">
+                <label for="musicVolume">Music:</label>
+                <input type="range" id="musicVolume" min="0" max="100" value="50">
+                <span class="volume-value" id="musicVolumeValue">50%</span>
+            </div>
+            <div class="volume-control">
+                <label for="sfxVolume">SFX:</label>
+                <input type="range" id="sfxVolume" min="0" max="100" value="70">
+                <span class="volume-value" id="sfxVolumeValue">70%</span>
+            </div>
+            <div style="margin-top: 15px;">
+                <button id="toggleMusic" class="audio-btn">Start Music</button>
+                <button id="toggleSFX" class="audio-btn active">SFX ON</button>
+            </div>
+            <div class="music-visualizer" id="visualizer">
+                <!-- Bars will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('ballCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function setCanvasSize() {
+            canvas.width = Math.min(window.innerWidth - 40, 1100);
+            canvas.height = Math.min(window.innerHeight * 0.6, 600);
+        }
+        
+        setCanvasSize();
+        window.addEventListener('resize', setCanvasSize);
+        
+        // Audio setup
+        let audioContext;
+        let musicGainNode;
+        let sfxGainNode;
+        let musicPlaying = false;
+        let sfxEnabled = true;
+        let oscillator;
+        let gainNode;
+        let analyser;
+        let dataArray;
+        let musicInterval;
+        
+        // Initialize audio context
+        function initAudio() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create gain nodes for volume control
+            musicGainNode = audioContext.createGain();
+            sfxGainNode = audioContext.createGain();
+            
+            musicGainNode.connect(audioContext.destination);
+            sfxGainNode.connect(audioContext.destination);
+            
+            // Set initial volumes
+            musicGainNode.gain.value = 0.5;
+            sfxGainNode.gain.value = 0.7;
+            
+            // Create visualizer
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 32;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            
+            // Create visualizer bars
+            const visualizer = document.getElementById('visualizer');
+            for (let i = 0; i < analyser.frequencyBinCount; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = '5px';
+                visualizer.appendChild(bar);
+            }
+        }
+        
+        // Generate background music
+        function startMusic() {
+            if (!audioContext) initAudio();
+            
+            const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25]; // C major scale
+            let currentNote = 0;
+            
+            function playNote() {
+                if (!musicPlaying) return;
+                
+                oscillator = audioContext.createOscillator();
+                const noteGain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = notes[currentNote];
+                
+                noteGain.gain.setValueAtTime(0, audioContext.currentTime);
+                noteGain.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.1);
+                noteGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.connect(noteGain);
+                noteGain.connect(musicGainNode);
+                noteGain.connect(analyser);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.5);
+                
+                currentNote = (currentNote + 1) % notes.length;
+            }
+            
+            playNote();
+            musicInterval = setInterval(playNote, 500);
+        }
+        
+        // Stop music
+        function stopMusic() {
+            musicPlaying = false;
+            if (musicInterval) {
+                clearInterval(musicInterval);
+            }
+        }
+        
+        // Play collision sound effect
+        function playCollisionSound(speed, size) {
+            if (!audioContext || !sfxEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            // Map speed to frequency (higher speed = higher pitch)
+            const frequency = 200 + speed * 20;
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'square';
+            
+            // Map size to duration (larger ball = longer sound)
+            const duration = 0.1 + (size / 50) * 0.2;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(sfxGainNode);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // Update visualizer
+        function updateVisualizer() {
+            if (!analyser) return;
+            
+            analyser.getByteFrequencyData(dataArray);
+            const bars = document.querySelectorAll('.bar');
+            
+            bars.forEach((bar, index) => {
+                const height = (dataArray[index] / 255) * 50;
+                bar.style.height = `${Math.max(5, height)}px`;
+            });
+            
+            requestAnimationFrame(updateVisualizer);
+        }
+        
+        // Ball class
+        class Ball {
+            constructor(x, y) {
+                this.x = x || canvas.width / 2;
+                this.y = y || canvas.height / 3;
+                this.radius = 25;
+                this.targetRadius = 25;
+                this.vx = (Math.random() - 0.5) * 10;
+                this.vy = (Math.random() - 0.5) * 10;
+                this.color = this.getRandomColor();
+                this.shape = 'circle'; // 'circle' or 'square'
+                this.targetShape = 'circle';
+                this.rotation = 0;
+                this.rotationSpeed = 0;
+                this.trail = [];
+                this.collisionCount = 0;
+                this.glowIntensity = 0;
+            }
+            
+            getRandomColor() {
+                const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3', '#54A0FF'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            update() {
+                // Apply gravity if enabled
+                if (gravityEnabled) {
+                    this.vy += 0.3;
+                }
+                
+                // Update position
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // Update rotation
+                this.rotation += this.rotationSpeed;
+                
+                // Smooth radius transition
+                this.radius += (this.targetRadius - this.radius) * 0.1;
+                
+                // Add to trail
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 20) {
+                    this.trail.shift();
+                }
+                
+                // Fade glow
+                this.glowIntensity *= 0.95;
+                
+                // Check collisions
+                this.checkCollisions();
+                
+                // Update stats
+                const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                if (speed > maxSpeed) {
+                    maxSpeed = speed;
+                }
+            }
+            
+            checkCollisions() {
+                let collided = false;
+                
+                // Bottom collision
+                if (this.y + this.radius > canvas.height) {
+                    this.y = canvas.height - this.radius;
+                    this.vy = -this.vy * 0.8;
+                    collided = true;
+                }
+                
+                // Top collision
+                if (this.y - this.radius < 0) {
+                    this.y = this.radius;
+                    this.vy = -this.vy * 0.8;
+                    collided = true;
+                }
+                
+                // Right collision
+                if (this.x + this.radius > canvas.width) {
+                    this.x = canvas.width - this.radius;
+                    this.vx = -this.vx * 0.8;
+                    collided = true;
+                }
+                
+                // Left collision
+                if (this.x - this.radius < 0) {
+                    this.x = this.radius;
+                    this.vx = -this.vx * 0.8;
+                    collided = true;
+                }
+                
+                if (collided) {
+                    this.onCollision();
+                }
+            }
+            
+            onCollision() {
+                this.collisionCount++;
+                totalCollisions++;
+                
+                // Play collision sound
+                const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                playCollisionSound(speed, this.radius);
+                
+                // Random speed change
+                const speedMultiplier = 0.5 + Math.random() * 1.5;
+                this.vx *= speedMultiplier;
+                this.vy *= speedMultiplier;
+                
+                // Random size change
+                this.targetRadius = 15 + Math.random() * 30;
+                
+                // Random shape change
+                this.targetShape = Math.random() > 0.5 ? 'circle' : 'square';
+                
+                // Random color change
+                if (Math.random() > 0.7) {
+                    this.color = this.getRandomColor();
+                }
+                
+                // Random rotation speed
+                this.rotationSpeed = (Math.random() - 0.5) * 0.2;
+                
+                // Glow effect
+                this.glowIntensity = 1;
+                
+                // Update displays
+                updateDisplays();
+            }
+            
+            draw() {
+                // Draw trail
+                for (let i = 0; i < this.trail.length; i++) {
+                    const point = this.trail[i];
+                    const alpha = i / this.trail.length;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.3})`;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, this.radius * alpha * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Draw glow effect
+                if (this.glowIntensity > 0.1) {
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 30 * this.glowIntensity;
+                }
+                
+                // Draw ball
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                
+                if (this.shape === 'circle') {
+                    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.radius);
+                    gradient.addColorStop(0, '#FFFFFF');
+                    gradient.addColorStop(0.7, this.color);
+                    gradient.addColorStop(1, this.darkenColor(this.color));
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const gradient = ctx.createLinearGradient(-this.radius, -this.radius, this.radius, this.radius);
+                    gradient.addColorStop(0, '#FFFFFF');
+                    gradient.addColorStop(0.5, this.color);
+                    gradient.addColorStop(1, this.darkenColor(this.color));
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(-this.radius, -this.radius, this.radius * 2, this.radius * 2);
+                }
+                
+                ctx.restore();
+                
+                // Reset shadow
+                ctx.shadowBlur = 0;
+            }
+            
+            darkenColor(color) {
+                const num = parseInt(color.slice(1), 16);
+                const amt = -40;
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+            }
+        }
+        
+        // Global variables
+        let balls = [new Ball()];
+        let gravityEnabled = true;
+        let totalCollisions = 0;
+        let maxSpeed = 0;
+        
+        // UI elements
+        const speedDisplay = document.getElementById('speedDisplay');
+        const sizeDisplay = document.getElementById('sizeDisplay');
+        const shapeDisplay = document.getElementById('shapeDisplay');
+        const colorDisplay = document.getElementById('colorDisplay');
+        const collisionCount = document.getElementById('collisionCount');
+        const ballCount = document.getElementById('ballCount');
+        const maxSpeedDisplay = document.getElementById('maxSpeed');
+        const resetBtn = document.getElementById('resetBtn');
+        const toggleGravityBtn = document.getElementById('toggleGravity');
+        const addBallBtn = document.getElementById('addBallBtn');
+        const clearBallsBtn = document.getElementById('clearBallsBtn');
+        const toggleMusicBtn = document.getElementById('toggleMusic');
+        const toggleSFXBtn = document.getElementById('toggleSFX');
+        const musicVolumeSlider = document.getElementById('musicVolume');
+        const sfxVolumeSlider = document.getElementById('sfxVolume');
+        const musicVolumeValue = document.getElementById('musicVolumeValue');
+        const sfxVolumeValue = document.getElementById('sfxVolumeValue');
+        
+        // Update displays
+        function updateDisplays() {
+            if (balls.length > 0) {
+                const ball = balls[0];
+                const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+                speedDisplay.textContent = `Speed: ${speed.toFixed(1)}`;
+                sizeDisplay.textContent = `Size: ${ball.radius.toFixed(1)}`;
+                shapeDisplay.textContent = `Shape: ${ball.shape.charAt(0).toUpperCase() + ball.shape.slice(1)}`;
+                colorDisplay.textContent = `Color: ${ball.color}`;
+            }
+            
+            collisionCount.textContent = totalCollisions;
+            ballCount.textContent = balls.length;
+            maxSpeedDisplay.textContent = maxSpeed.toFixed(1);
+        }
+        
+        // Event listeners
+        resetBtn.addEventListener('click', () => {
+            balls = [new Ball()];
+            totalCollisions = 0;
+            maxSpeed = 0;
+            updateDisplays();
+        });
+        
+        toggleGravityBtn.addEventListener('click', () => {
+            gravityEnabled = !gravityEnabled;
+            toggleGravityBtn.textContent = gravityEnabled ? 'Disable Gravity' : 'Enable Gravity';
+            toggleGravityBtn.classList.toggle('active', !gravityEnabled);
+        });
+        
+        addBallBtn.addEventListener('click', () => {
+            if (balls.length < 10) {
+                balls.push(new Ball(
+                    Math.random() * (canvas.width - 100) + 50,
+                    Math.random() * (canvas.height - 100) + 50
+                ));
+                updateDisplays();
+            }
+        });
+        
+        clearBallsBtn.addEventListener('click', () => {
+            balls = [];
+            totalCollisions = 0;
+            maxSpeed = 0;
+            updateDisplays();
+        });
+        
+        toggleMusicBtn.addEventListener('click', () => {
+            if (!musicPlaying) {
+                musicPlaying = true;
+                toggleMusicBtn.textContent = 'Stop Music';
+                toggleMusicBtn.classList.add('active');
+                startMusic();
+                updateVisualizer();
+            } else {
+                stopMusic();
+                toggleMusicBtn.textContent = 'Start Music';
+                toggleMusicBtn.classList.remove('active');
+            }
+        });
+        
+        toggleSFXBtn.addEventListener('click', () => {
+            sfxEnabled = !sfxEnabled;
+            toggleSFXBtn.textContent = sfxEnabled ? 'SFX ON' : 'SFX OFF';
+            toggleSFXBtn.classList.toggle('active', sfxEnabled);
+        });
+        
+        musicVolumeSlider.addEventListener('input', (e) => {
+            const value = e.target.value;
+            musicVolumeValue.textContent = `${value}%`;
+            if (musicGainNode) {
+                musicGainNode.gain.value = value / 100;
+            }
+        });
+        
+        sfxVolumeSlider.addEventListener('input', (e) => {
+            const value = e.target.value;
+            sfxVolumeValue.textContent = `${value}%`;
+            if (sfxGainNode) {
+                sfxGainNode.gain.value = value / 100;
+            }
+        });
+        
+        // Animation loop
+        function animate() {
+            // Clear canvas with fade effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Update and draw all balls
+            balls.forEach(ball => {
+                ball.update();
+                ball.draw();
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Initialize
+        updateDisplays();
+        animate();
+    </script>
+</body>
+</html>
